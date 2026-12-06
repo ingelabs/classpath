@@ -201,6 +201,8 @@ jint cpnet_getLocalAddr(JNIEnv *env, jint fd, cpnet_address **addr)
   int ret;
 
   *addr = JCL_malloc(env, slen);
+  if (*addr == NULL)
+    return ENOMEM;
 
   slen -= sizeof(jint);
   ret = getsockname(fd, (struct sockaddr *)(*addr)->data, &slen );
@@ -222,6 +224,8 @@ jint cpnet_getRemoteAddr(JNIEnv *env, jint fd, cpnet_address **addr)
   int ret;
 
   *addr = JCL_malloc(env, slen);
+  if (*addr == NULL)
+    return ENOMEM;
 
   slen -= sizeof(jint);
   ret = getpeername(fd, (struct sockaddr *)(*addr)->data, &slen );
@@ -340,6 +344,8 @@ jint cpnet_recvFrom (JNIEnv *env, jint fd, jbyte *data, jint len, cpnet_address 
     return ETIMEDOUT;
 
   *addr = JCL_malloc(env, slen);
+  if (*addr == NULL)
+    return ENOMEM;
 
   slen -= sizeof(jint);
   ret = recvfrom(fd, data, len, 0, (struct sockaddr *) (*addr)->data, &slen);
@@ -517,6 +523,8 @@ jint cpnet_getMulticastIF (JNIEnv *env, jint fd, cpnet_address **addr)
   int ret;
 
   *addr = JCL_malloc(env, slen);
+  if (*addr == NULL)
+    return ENOMEM;
 
   slen -= sizeof(jint);
   ret = getsockopt(fd, IPPROTO_IP, IP_MULTICAST_IF, (struct sockaddr *)(*addr)->data, &slen);
