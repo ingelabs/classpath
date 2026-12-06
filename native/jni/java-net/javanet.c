@@ -588,8 +588,8 @@ _javanet_connect (JNIEnv * env, jobject this, jobject addr, jint port,
   if (result != CPNATIVE_OK)
     {
       cpnet_freeAddress(env, netaddr);
-      JCL_ThrowException (env, IO_EXCEPTION,
-			  cpnative_getErrorString (result));
+      JCL_ThrowExceptionUnlessPending (env, IO_EXCEPTION,
+				       cpnative_getErrorString (result));
       /* We don't care whether this succeeds. close() will cleanup later. */
       cpnet_close (env, fd);
       return;
@@ -627,8 +627,8 @@ _javanet_connect (JNIEnv * env, jobject this, jobject addr, jint port,
   if (result != CPNATIVE_OK)
     {
       cpnet_freeAddress(env, netaddr);
-      JCL_ThrowException (env, IO_EXCEPTION,
-			  cpnative_getErrorString (result));
+      JCL_ThrowExceptionUnlessPending (env, IO_EXCEPTION,
+				       cpnative_getErrorString (result));
       /* We don't care whether this succeeds. close() will cleanup later. */
       cpnet_close (env, fd);
       return;
@@ -723,8 +723,8 @@ _javanet_bind (JNIEnv * env, jobject this, jobject addr, jint port,
   result = cpnet_getLocalAddr (env, fd, &local_addr);
   if (result != CPNATIVE_OK)
     {
-      JCL_ThrowException (env, IO_EXCEPTION,
-			  cpnative_getErrorString (result));
+      JCL_ThrowExceptionUnlessPending (env, IO_EXCEPTION,
+				       cpnative_getErrorString (result));
       return;
     }
 
@@ -842,8 +842,8 @@ _javanet_accept (JNIEnv * env, jobject this, jobject impl)
     {
       /* We don't care whether this succeeds. close() will cleanup later. */
       cpnet_close (env, newfd);
-      JCL_ThrowException (env, IO_EXCEPTION,
-			  cpnative_getErrorString (result));
+      JCL_ThrowExceptionUnlessPending (env, IO_EXCEPTION,
+				       cpnative_getErrorString (result));
       return;
     }
 
@@ -869,8 +869,8 @@ _javanet_accept (JNIEnv * env, jobject this, jobject impl)
   result = cpnet_getRemoteAddr (env, newfd, &remote_addr);
   if (result != CPNATIVE_OK)
     {
-      JCL_ThrowException (env, IO_EXCEPTION,
-			  cpnative_getErrorString (result));
+      JCL_ThrowExceptionUnlessPending (env, IO_EXCEPTION,
+				       cpnative_getErrorString (result));
       /* We don't care whether this succeeds. close() will cleanup later. */
       cpnet_close (env, newfd);
       return;
@@ -963,8 +963,8 @@ _javanet_recvfrom (JNIEnv * env, jobject this, jarray buf, int offset,
       if (result == EAGAIN || result == ETIMEDOUT)
 	JCL_ThrowException (env, "java/net/SocketTimeoutException", "Receive operation timed out");
       else
-	JCL_ThrowException (env, IO_EXCEPTION,
-			    cpnative_getErrorString (result));
+	JCL_ThrowExceptionUnlessPending (env, IO_EXCEPTION,
+					 cpnative_getErrorString (result));
  
       /* Cleanup and return. */
       (*env)->ReleaseByteArrayElements (env, buf, p, 0);
@@ -1383,8 +1383,8 @@ _javanet_get_option (JNIEnv * env, jobject this, jint option_id)
       result = cpnet_getMulticastIF (env, fd, &address);
       if (result != CPNATIVE_OK)
 	{
-	  JCL_ThrowException (env, SOCKET_EXCEPTION,
-			      cpnative_getErrorString (result));
+	  JCL_ThrowExceptionUnlessPending (env, SOCKET_EXCEPTION,
+					   cpnative_getErrorString (result));
 	  return (0);
 	}
 
@@ -1398,8 +1398,8 @@ _javanet_get_option (JNIEnv * env, jobject this, jint option_id)
       result = cpnet_getLocalAddr (env, fd, &address);
       if (result != CPNATIVE_OK)
 	{
-	  JCL_ThrowException (env, SOCKET_EXCEPTION,
-			      cpnative_getErrorString (result));
+	  JCL_ThrowExceptionUnlessPending (env, SOCKET_EXCEPTION,
+					   cpnative_getErrorString (result));
 	  return (0);
 	}
 

@@ -133,6 +133,8 @@ Java_gnu_java_math_GMP_natInitialize(JNIEnv *env, jobject this)
 
   TRACE("begin");
   _this = (mpz_ptr)JCL_malloc (env, sizeof (mpz_t));
+  if (_this == NULL)
+    return;
   /* initialize --GMP sets the value to zero. */
   mpz_init (_this);
   /* instantiate the Pointer instance for this NativeMPI. */
@@ -156,9 +158,14 @@ Java_gnu_java_math_GMP_natFinalize(JNIEnv *env, jobject this)
 {
 #if defined(WITH_GNU_MP)
   mpz_ptr _this;
+  jobject ptr;
 
   TRACE("begin");
-  _this = (mpz_ptr)JCL_GetRawData (env, (*env)->GetObjectField (env, this, native_ptr));
+  /* native_ptr is null if natInitialize() failed.  */
+  ptr = (*env)->GetObjectField (env, this, native_ptr);
+  if (ptr == NULL)
+    return;
+  _this = (mpz_ptr)JCL_GetRawData (env, ptr);
   if (_this != NULL)
     {
       mpz_clear (_this);
@@ -1121,6 +1128,8 @@ Java_gnu_java_math_GMP_natSetBitCount(JNIEnv *env,
       case -1:
         /* initialize --GMP sets the value to zero. */
         _bi = (mpz_ptr)JCL_malloc (env, sizeof (mpz_t));
+        if (_bi == NULL)
+          return 0;
         mpz_init (_bi);
         mpz_neg (_bi, _this);
         res = mpz_popcount (_bi);

@@ -464,8 +464,8 @@ Java_gnu_java_net_VMPlainSocketImpl_getMulticastInterface (JNIEnv *env,
  
   if (result != CPNATIVE_OK)
     {
-      JCL_ThrowException (env, SOCKET_EXCEPTION,
-                          cpnative_getErrorString (result));
+      JCL_ThrowExceptionUnlessPending (env, SOCKET_EXCEPTION,
+                                       cpnative_getErrorString (result));
       return (0);
     }
 

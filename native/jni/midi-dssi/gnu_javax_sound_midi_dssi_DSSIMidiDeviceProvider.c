@@ -76,6 +76,11 @@ Java_gnu_javax_sound_midi_dssi_DSSIMidiDeviceProvider_dlopen_1
     }
   
   data = (dssi_data *) JCL_malloc(env, sizeof(dssi_data));
+  if (data == NULL)
+    {
+      dlclose(handle);
+      goto done;
+    }
   data->dlhandle = handle;
   data->fn = fn;
   data->midiEventReadIndex = 0;

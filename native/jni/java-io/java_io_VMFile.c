@@ -38,7 +38,6 @@ exception statement from your version. */
 /* do not move; needed here because of some macro definitions */
 #include <config.h>
 
-#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -797,7 +796,7 @@ Java_java_io_VMFile_list (JNIEnv * env,
   int result;
   char **filelist;
   void *handle;
-  char *filename = (char *) JCL_malloc (env, FILENAME_MAX);
+  char *filename;
   unsigned long int filelist_count, max_filelist_count;
   char **tmp_filelist;
   jclass str_clazz;
@@ -833,6 +832,14 @@ Java_java_io_VMFile_list (JNIEnv * env,
   filelist_count = 0;
   max_filelist_count = REALLOC_SIZE;
 
+  filename = (char *) JCL_malloc (env, FILENAME_MAX);
+  if (filename == NULL)
+    {
+      JCL_free (env, filelist);
+      result = cpio_closeDir (handle);
+      return 0;
+    }
+
   /* read the files from the directory */
   result = cpio_readDir (handle, filename);
   while (result == CPNATIVE_OK)
@@ -854,6 +861,7 @@ Java_java_io_VMFile_list (JNIEnv * env,
 		      JCL_free (env, filelist[i]);
 		    }
 		  JCL_free (env, filelist);
+		  JCL_free (env, filename);
 		  result = cpio_closeDir (handle);
 		  return 0;
 		}
@@ -864,7 +872,17 @@ Java_java_io_VMFile_list (JNIEnv * env,
 	  /* save entry in list (avoid strdup, because it is not ANSI C, thus difficult to port) */
 	  filelist[filelist_count] =
 	    (char *) JCL_malloc (env, strlen (filename) + 1);
-	  assert (filelist[filelist_count] != NULL);
+	  if (filelist[filelist_count] == NULL)
+	    {
+	      for (i = 0; i < filelist_count; i++)
+		{
+		  JCL_free (env, filelist[i]);
+		}
+	      JCL_free (env, filelist);
+	      JCL_free (env, filename);
+	      result = cpio_closeDir (handle);
+	      return 0;
+	    }
 	  strcpy (filelist[filelist_count], filename);
 	  filelist_count++;
 	}

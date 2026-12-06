@@ -262,6 +262,8 @@ clipboard_get_func (GtkClipboard *clipboard,
 	return;
 
       list = (gchar **) JCL_malloc (env, (count + 1) * sizeof (gchar *));
+      if (list == NULL)
+	return;
       for (i = 0; i < count; i++)
 	{
 	  const char *text;

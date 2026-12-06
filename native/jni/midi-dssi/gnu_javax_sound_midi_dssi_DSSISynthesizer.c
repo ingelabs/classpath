@@ -339,6 +339,17 @@ Java_gnu_javax_sound_midi_dssi_DSSISynthesizer_open_1
   data->control_values = 
     (LADSPA_Data *) JCL_malloc (env, 
 				data->control_count * sizeof (LADSPA_Data));
+  if (data->control_values == NULL)
+    {
+      jack_client_close (data->jack_client);
+      data->jack_client = NULL;
+      if (data->plugin_handle != NULL)
+	{
+	  (data->desc->LADSPA_Plugin->cleanup)(data->plugin_handle);
+	  data->plugin_handle = NULL;
+	}
+      return;
+    }
 
   /* Initialize the MIDI control map.  */
   memset (data->control_value_map, 0, data->control_count * sizeof(unsigned));
