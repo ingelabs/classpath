@@ -169,7 +169,9 @@ Java_java_nio_MappedByteBufferImpl_isLoadedImpl (JNIEnv * env, jobject this)
   if (address == NULL)
     return JNI_FALSE;
   count = (size_t) ((size + pagesize - 1) / pagesize);
-  vec = (char *) malloc (count * sizeof (unsigned char));
+  vec = (char *) JCL_malloc (env, count * sizeof (unsigned char));
+  if (vec == NULL)
+    return JNI_FALSE;
 
   /*
    * Darwin (and BSD?) define argument 3 of 'mincore' to be 'char *',
@@ -183,7 +185,7 @@ Java_java_nio_MappedByteBufferImpl_isLoadedImpl (JNIEnv * env, jobject this)
   if (mincore (address, size, (void *) vec) != 0)
 #endif /* __cplusplus */
     {
-      free (vec);
+      JCL_free (env, vec);
       JCL_ThrowException (env, IO_EXCEPTION, strerror (errno));
       return JNI_FALSE;
     }
