@@ -176,10 +176,18 @@ getFieldReference (JNIEnv * env, jobject field, const char *type)
        * starts with 'L', ends with ';' and has '/' instead of '.'.
        */
       type_len = strlen (type_name);
+      /* XXX - FIXME - should not use dynamic allocation in core lib. */
+      the_type = (char *) JCL_malloc (env, type_len
+				      + (type_name[0] != '[' ? 3 : 1));
+      if (the_type == NULL)
+	{
+	  (*env)->ReleaseStringUTFChars (env, tname, type_name);
+	  (*env)->ReleaseStringUTFChars (env, name, field_name);
+	  return NULL;
+	}
+
       if (type_name[0] != '[')
 	{
-	  /* XXX - FIXME - should not use dynamic allocation in core lib. */
-	  the_type = (char *) malloc (type_len + 3);
 	  the_type[0] = 'L';
 	  the_type[type_len + 1] = ';';
 	  the_type[type_len + 2] = '\0';
@@ -187,8 +195,6 @@ getFieldReference (JNIEnv * env, jobject field, const char *type)
 	}
       else
 	{
-	  /* XXX - FIXME - should not use dynamic allocation in core lib. */
-	  the_type = (char *) malloc (type_len + 1);
 	  the_type[type_len] = '\0';
 	}
 
@@ -203,7 +209,7 @@ getFieldReference (JNIEnv * env, jobject field, const char *type)
 
       (*env)->ReleaseStringUTFChars (env, tname, type_name);
       fid = (*env)->GetFieldID (env, declaringClass, field_name, the_type);
-      free (the_type);
+      JCL_free (env, the_type);
     }
   else
     {
