@@ -564,6 +564,7 @@ Java_java_io_VMFile_length (JNIEnv * env,
 
   /* open file for reading, get size and close file */
   result = cpio_openFile (filename, &tmpfd, CPFILE_FLAG_READ, 0);
+  (*env)->ReleaseStringUTFChars (env, name, filename);
   if (result != CPNATIVE_OK)
     return 0;
 
@@ -575,7 +576,6 @@ Java_java_io_VMFile_length (JNIEnv * env,
     }
 
   result = cpio_closeFile (tmpfd);
-  (*env)->ReleaseStringUTFChars (env, name, filename);
 
   return result == CPNATIVE_OK ? length : 0;
 #else /* not WITHOUT_FILESYSTEM */
