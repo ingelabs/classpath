@@ -88,6 +88,8 @@ helper_put_filedescriptors (JNIEnv * env, jintArray fdArray, fd_set * fds,
 	    (*max_fd) = tmpFDArray[index];
 	}
     }
+
+  (*env)->ReleaseIntArrayElements (env, fdArray, tmpFDArray, JNI_ABORT);
 }
 
 void
@@ -103,6 +105,8 @@ helper_get_filedescriptors (JNIEnv * env, jintArray * fdArray, fd_set * fds)
       if (fd < 0 || !FD_ISSET (fd, fds))
 	tmpFDArray[index] = 0;
     }
+
+  (*env)->ReleaseIntArrayElements (env, fdArray, tmpFDArray, 0);
 }
 
 void
@@ -114,6 +118,8 @@ helper_reset (JNIEnv * env, jintArray * fdArray)
 
   for (index = 0; index < size; index++)
     tmpFDArray[index] = 0;
+
+  (*env)->ReleaseIntArrayElements (env, fdArray, tmpFDArray, 0);
 }
 
 /* A wrapper for select() which ignores EINTR.
