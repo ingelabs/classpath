@@ -159,6 +159,7 @@ Java_java_nio_MappedByteBufferImpl_isLoadedImpl (JNIEnv * env, jobject this)
   size_t size;
   char *vec;
   size_t count, i;
+  jboolean loaded;
   const long pagesize = get_pagesize ();
 
   /*
@@ -190,12 +191,17 @@ Java_java_nio_MappedByteBufferImpl_isLoadedImpl (JNIEnv * env, jobject this)
       return JNI_FALSE;
     }
 
+  loaded = JNI_TRUE;
   for (i = 0; i < count; i++)
     {
       if ((vec[i] & 1) == 0)
-        return JNI_FALSE;
+        {
+          loaded = JNI_FALSE;
+          break;
+        }
     }
-  return JNI_TRUE;
+  JCL_free (env, vec);
+  return loaded;
 #else
   return JNI_FALSE;
 #endif
