@@ -58,23 +58,18 @@ exception statement from your version. */
 /* Amount of characters in the error message buffer for strerror_r. */
 #define BUF_SIZE 250
 
-void helper_put_filedescriptors (JNIEnv *, jintArray, fd_set *, int *);
-
-void helper_get_filedescriptors (JNIEnv *, jintArray, fd_set *);
-
-void helper_reset (JNIEnv *, jintArray);
-
-int
-helper_select (JNIEnv *, jclass, jmethodID,
-	       int, fd_set *, fd_set *, fd_set *, struct timeval *);
-
-void
+/* Returns -1, with an exception pending, if the array cannot be read.  */
+static int
 helper_put_filedescriptors (JNIEnv * env, jintArray fdArray, fd_set * fds,
 			    int *max_fd)
 {
   jint *tmpFDArray = (*env)->GetIntArrayElements (env, fdArray, 0);
-  int size = (*env)->GetArrayLength (env, fdArray);
+  int size;
   int index, fd;
+
+  if (tmpFDArray == NULL)
+    return -1;
+  size = (*env)->GetArrayLength (env, fdArray);
 
   for (index = 0; index < size; index++)
     {
@@ -90,14 +85,20 @@ helper_put_filedescriptors (JNIEnv * env, jintArray fdArray, fd_set * fds,
     }
 
   (*env)->ReleaseIntArrayElements (env, fdArray, tmpFDArray, JNI_ABORT);
+  return 0;
 }
 
-void
+/* Returns -1, with an exception pending, if the array cannot be written.  */
+static int
 helper_get_filedescriptors (JNIEnv * env, jintArray fdArray, fd_set * fds)
 {
   jint *tmpFDArray = (*env)->GetIntArrayElements (env, fdArray, 0);
-  int size = (*env)->GetArrayLength (env, fdArray);
+  int size;
   int index, fd;
+
+  if (tmpFDArray == NULL)
+    return -1;
+  size = (*env)->GetArrayLength (env, fdArray);
 
   for (index = 0; index < size; index++)
     {
@@ -107,25 +108,32 @@ helper_get_filedescriptors (JNIEnv * env, jintArray fdArray, fd_set * fds)
     }
 
   (*env)->ReleaseIntArrayElements (env, fdArray, tmpFDArray, 0);
+  return 0;
 }
 
-void
+/* Returns -1, with an exception pending, if the array cannot be written.  */
+static int
 helper_reset (JNIEnv * env, jintArray fdArray)
 {
   jint *tmpFDArray = (*env)->GetIntArrayElements (env, fdArray, 0);
-  int size = (*env)->GetArrayLength (env, fdArray);
+  int size;
   int index;
+
+  if (tmpFDArray == NULL)
+    return -1;
+  size = (*env)->GetArrayLength (env, fdArray);
 
   for (index = 0; index < size; index++)
     tmpFDArray[index] = 0;
 
   (*env)->ReleaseIntArrayElements (env, fdArray, tmpFDArray, 0);
+  return 0;
 }
 
 /* A wrapper for select() which ignores EINTR.
  * Taken from gclib's posix.cc
  */
-int
+static int
 helper_select (JNIEnv * env, jclass thread_class,
 	       jmethodID thread_interrupted, int n, fd_set * readfds,
 	       fd_set * writefds, fd_set * exceptfds, struct timeval *timeout)
@@ -247,9 +255,10 @@ Java_gnu_java_nio_VMSelector_select (JNIEnv * env,
   FD_ZERO (&except_fds);
 
   /* Fill the fd_set data structures for the _Jv_select() call. */
-  helper_put_filedescriptors (env, read, &read_fds, &max_fd);
-  helper_put_filedescriptors (env, write, &write_fds, &max_fd);
-  helper_put_filedescriptors (env, except, &except_fds, &max_fd);
+  if (helper_put_filedescriptors (env, read, &read_fds, &max_fd) < 0
+      || helper_put_filedescriptors (env, write, &write_fds, &max_fd) < 0
+      || helper_put_filedescriptors (env, except, &except_fds, &max_fd) < 0)
+    return 0;
 
   /* Actually do the select */
   result =
@@ -268,9 +277,8 @@ Java_gnu_java_nio_VMSelector_select (JNIEnv * env,
 					thread_current_thread);
       (*env)->CallVoidMethod (env, current_thread, thread_interrupt);
 
-      helper_reset (env, read);
-      helper_reset (env, write);
-      helper_reset (env, except);
+      if (helper_reset (env, read) == 0 && helper_reset (env, write) == 0)
+        helper_reset (env, except);
 
       return 0;
     }
@@ -301,9 +309,10 @@ Java_gnu_java_nio_VMSelector_select (JNIEnv * env,
     }
 
   /* Set the file descriptors according to the values returned from select(). */
-  helper_get_filedescriptors (env, read, &read_fds);
-  helper_get_filedescriptors (env, write, &write_fds);
-  helper_get_filedescriptors (env, except, &except_fds);
+  if (helper_get_filedescriptors (env, read, &read_fds) < 0
+      || helper_get_filedescriptors (env, write, &write_fds) < 0
+      || helper_get_filedescriptors (env, except, &except_fds) < 0)
+    return 0;
 
   return result;
 }
