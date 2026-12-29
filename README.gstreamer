@@ -31,15 +31,6 @@ GNU Classpath GStreamer Sound Backend README - Last updated: October 8, 2007
   The lack of event handling routines especially prevents this backend being
   useful for anything other than simple examples.
 
-  We have included in the example directory a simple implementation of an audio
-  player. To run the example just type on the command line:
-  
-  $ java -cp examples/examples.zip \
-    gnu.classpath.examples.sound.AudioPlayerSample audio_file
-
-  Where "java" is a GNU Classpath based VM and audio_file can be any type of
-  audio file that can be read by your GStreamer installation (e.g. ogg and wav).
-
 * Implementation details
 
   Currently the backend relies on filesystem named pipes to pass data from the

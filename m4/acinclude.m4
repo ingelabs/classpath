@@ -130,19 +130,6 @@ AC_DEFUN([CLASSPATH_WITH_GLIBJ],
   AM_CONDITIONAL(INSTALL_CLASS_FILES, test "x${install_class_files}" = xyes)
   AM_CONDITIONAL(BUILD_CLASS_FILES, test "x${build_class_files}" = xyes)
 
-  AC_ARG_ENABLE([examples],
-		[AS_HELP_STRING(--enable-examples,enable build of the examples [default=yes])],
-		[case "${enableval}" in
-		  yes) EXAMPLESDIR="examples" ;;
-		  no) EXAMPLESDIR="" ;;
-		  *) AC_MSG_ERROR(bad value ${enableval} for --enable-examples) ;;
-		esac],
-		[EXAMPLESDIR="examples"])
-  if test "x${build_class_files}" = xno; then
-    EXAMPLESDIR=""
-  fi
-  AC_SUBST(EXAMPLESDIR)
-
   AC_ARG_ENABLE([tools],
 		[AS_HELP_STRING(--enable-tools,enable build of the tools [default=yes])],
 		[case "${enableval}" in
