@@ -274,14 +274,20 @@ public class Main
 
         if (! (item instanceof File))
           {
-            // Check to see if there are inner classes to also parse
+            // Check to see if there are member classes to also parse.
+            // The InnerClasses attribute also lists nested classes of
+            // other classes that this class refers to, and this class's
+            // local and anonymous classes; skip those.
             Iterator<?> innerClasses = klass.innerClasses.iterator();
             HashSet<Object> innerNames = new HashSet<Object>();
             while (innerClasses.hasNext())
               {
-                String innerName = ((InnerClassNode) innerClasses.next()).name;
-                if (!parsed.contains(innerName))
-                  innerNames.add(innerName);
+                InnerClassNode inner = (InnerClassNode) innerClasses.next();
+                if (klass.name.equals(inner.outerName)
+                    && !parsed.contains(inner.name))
+                  {
+                    innerNames.add(inner.name);
+                  }
               }
             results.putAll(parseClasses(innerNames.iterator()));
           }
