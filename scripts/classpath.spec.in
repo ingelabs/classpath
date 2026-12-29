@@ -60,6 +60,5 @@ rm -rf ${RPM_BUILD_ROOT}
 %dir %{_datadir}/classpath
 %{_libdir}/security/classpath.security
 %{_datadir}/classpath/glibj.zip
-%doc %{_datadir}/classpath/api
 %doc %{_infodir}/*
 

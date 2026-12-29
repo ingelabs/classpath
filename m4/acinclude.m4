@@ -145,46 +145,6 @@ AC_DEFUN([CLASSPATH_WITH_GLIBJ],
 ])
 
 dnl -----------------------------------------------------------
-dnl Enable generation of API documentation, with gjdoc if it
-dnl has been compiled to an executable (or a suitable script
-dnl is in your PATH) or using the argument as gjdoc executable.
-dnl -----------------------------------------------------------
-AC_DEFUN([CLASSPATH_WITH_GJDOC],
-[
-  AC_ARG_WITH([gjdoc],
-              AS_HELP_STRING([--with-gjdoc],
-			     [generate documentation using gjdoc (default is NO)]),
-              [if test "x${withval}" = xno; then
-	         WITH_GJDOC=no;
-	       elif test "x${withval}" = xyes -o "x{withval}" = x; then
-	         WITH_GJDOC=yes;
-	         AC_PATH_PROG(GJDOC, gjdoc, "no")
-		 if test "x${GJDOC}" = xno; then
-		   AC_MSG_ERROR("gjdoc executable not found");
-		 fi
-	       else
-	         WITH_GJDOC=yes
-		 GJDOC="${withval}"
-		 AC_CHECK_FILE(${GJDOC}, AC_SUBST(GJDOC),
-		               AC_MSG_ERROR("Cannot use ${withval} as gjdoc executable since it doesn't exist"))
-	       fi],
-              [WITH_GJDOC=no])
-  AM_CONDITIONAL(CREATE_API_DOCS, test "x${WITH_GJDOC}" = xyes)
-  if test "x${WITH_GJDOC}" = xyes; then
-    AC_MSG_CHECKING([version of GJDoc])
-    gjdoc_version=$(${GJDOC} --version|cut -d ' ' -f2)
-    AC_MSG_RESULT(${gjdoc_version})
-    case ${gjdoc_version} in
-      0.7.9) ;;
-      0.8*) ;;
-      0.9*) ;;
-      1*) ;;
-      *) AC_MSG_ERROR([Building documentation requires GJDoc >= 0.7.9, ${gjdoc_version} found.]) ;;
-    esac
-  fi
-])
-
-dnl -----------------------------------------------------------
 dnl Enable regeneration of parsers using jay
 dnl http://www.informatik.uni-osnabrueck.de/alumni/bernd/jay/
 dnl -----------------------------------------------------------
