@@ -41,19 +41,14 @@ package gnu.classpath.tools.javah;
 import gnu.classpath.tools.common.ClasspathToolParser;
 import gnu.classpath.tools.getopt.Option;
 import gnu.classpath.tools.getopt.OptionException;
-import gnu.classpath.tools.getopt.Parser;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -88,87 +83,14 @@ public class Main
   // True if we're emitting stubs.
   boolean stubs;
 
-  // True if we're emitting CNI code.
-  boolean cni;
-
-  // True if we've seen -cni or -jni.
-  boolean cniOrJniSeen;
-
   // True if output files should always be written.
   boolean force;
 
   // Map class names to class wrappers.
   HashMap<String,ClassWrapper> classMap = new HashMap<String,ClassWrapper>();
 
-  // Map class names to lists of Text objects.
-  HashMap<String,ArrayList<Text>> textMap = new HashMap<String,ArrayList<Text>>();
-
   // Set of classes which have been parsed
   Set<String> parsed = new HashSet<String>();
-
-  void readCommandFile(String textFileName) throws OptionException
-  {
-    FileInputStream fis;
-    try
-      {
-        fis = new FileInputStream(textFileName);
-      }
-    catch (FileNotFoundException ignore)
-      {
-        throw new OptionException("file \"" + textFileName + "\" not found");
-      }
-    BufferedReader reader = new BufferedReader(new InputStreamReader(fis));
-    String currentClass = null;
-    ArrayList<Text> currentValues = null;
-    while (true)
-      {
-        String line;
-        try
-          {
-            line = reader.readLine();
-          }
-        catch (IOException _)
-          {
-            break;
-          }
-        if (line == null)
-          break;
-        line = line.trim();
-        if (line.length() == 0 || line.charAt(0) == '#')
-          continue;
-        int index = line.indexOf(' ');
-        String cmd = line.substring(0, index);
-        String value = line.substring(index + 1);
-        int cmdValue;
-        if ("class".equals(cmd))
-          {
-            if (currentClass != null)
-              {
-                textMap.put(currentClass, currentValues);
-              }
-            currentClass = value;
-            currentValues = new ArrayList<Text>();
-            continue;
-          }
-        if (currentClass == null)
-          throw new OptionException("no class set");
-        if ("add".equals(cmd))
-          cmdValue = Text.ADD;
-        else if ("append".equals(cmd))
-          cmdValue = Text.APPEND;
-        else if ("prepend".equals(cmd))
-          cmdValue = Text.PREPEND;
-        else if ("friend".equals(cmd))
-          cmdValue = Text.FRIEND;
-        else
-          throw new OptionException("unrecognized command: " + cmd);
-        currentValues.add(new Text(cmdValue, value));
-      }
-    if (currentClass != null)
-      {
-        textMap.put(currentClass, currentValues);
-      }
-  }
 
   void scanDirectory(File dir, final HashSet<Object> results)
   {
@@ -222,13 +144,6 @@ public class Main
         outFileName = fileName;
       }
     });
-    result.add(new Option("cmdfile", "Read command file", "FILE")
-    {
-      public void parsed(String file) throws OptionException
-      {
-        readCommandFile(file);
-      }
-    });
     result.add(new Option("all", "Operate on all class files under directory",
                           "DIR")
     {
@@ -247,24 +162,11 @@ public class Main
         stubs = true;
       }
     });
-    result.add(new Option("jni", "Emit JNI stubs or header (default)")
+    result.add(new Option("jni", "Compatibility (ignored)")
     {
       public void parsed(String arg0) throws OptionException
       {
-        if (cniOrJniSeen && cni)
-          throw new OptionException("only one of -jni or -cni may be used");
-        cniOrJniSeen = true;
-        cni = false;
-      }
-    });
-    result.add(new Option("cni", "Emit CNI stubs or header (default JNI)")
-    {
-      public void parsed(String arg0) throws OptionException
-      {
-        if (cniOrJniSeen && ! cni)
-          throw new OptionException("only one of -jni or -cni may be used");
-        cniOrJniSeen = true;
-        cni = true;
+        // JNI is the only supported output format.
       }
     });
     result.add(new Option("verbose", 'v', "Set verbose mode")
@@ -387,16 +289,10 @@ public class Main
     return results;
   }
 
-  protected void postParse(String[] names)
-  {
-    // Nothing here.
-  }
-
   protected void run(String[] args) throws IOException
   {
     ClasspathToolParser p = getParser();
     String[] classNames = p.parse(args, true);
-    postParse(classNames);
     loader = classpath.getLoader();
 
     boolean isDirectory = outFileName == null;
@@ -405,20 +301,10 @@ public class Main
       return;
 
     Printer printer;
-    if (! cni)
-      {
-        if (stubs)
-          printer = new JniStubPrinter(this, outputFile, isDirectory, force);
-        else
-          printer = new JniIncludePrinter(this, outputFile, isDirectory, force);
-      }
+    if (stubs)
+      printer = new JniStubPrinter(this, outputFile, isDirectory, force);
     else
-      {
-        if (stubs)
-          printer = new CniStubPrinter(this, outputFile, isDirectory, force);
-        else
-          printer = new CniIncludePrinter(this, outputFile, isDirectory, force);
-      }
+      printer = new JniIncludePrinter(this, outputFile, isDirectory, force);
 
     // First we load all of the files. That way if
     // there are references between the files we will
@@ -443,11 +329,6 @@ public class Main
     Map<File, ClassWrapper> results = parseClasses(klasses.iterator());
 
     writeHeaders(results, printer);
-  }
-
-  public ArrayList<Text> getClassTextList(String name)
-  {
-    return textMap.get(name);
   }
 
   private ClassWrapper readClass(InputStream is) throws IOException

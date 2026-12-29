@@ -61,7 +61,7 @@ public class JniStubPrinter
   {
     out.println("/* This file is intended to give you a head start on implementing native");
     out.println("   methods using JNI.");
-    out.println("   Be aware: running gcjh or compatible tool with '-stubs' option once more");
+    out.println("   Be aware: running gjavah or a compatible tool with '-stubs' option once more");
     out.println("   for the same input may overwrite any edits you have made to this file.  */");
   }
 
