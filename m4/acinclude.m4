@@ -246,16 +246,14 @@ AC_DEFUN([CLASSPATH_JAVAC_MEM_CHECK],
     }
   }
 EOF
-  if test x$JAVAC_IS_GCJ != xyes; then
-    AC_MSG_CHECKING([whether javac supports -J])
-    $JAVAC $JAVACFLAGS -J-Xmx768M -sourcepath '' $JAVA_TEST
-    javac_result=$?
-    if test "x$javac_result" = "x0"; then
-      AC_MSG_RESULT([yes])
-      JAVAC_MEM_OPT="-J-Xmx768M"
-    else
-      AC_MSG_RESULT([no])
-    fi
+  AC_MSG_CHECKING([whether javac supports -J])
+  $JAVAC $JAVACFLAGS -J-Xmx768M -sourcepath '' $JAVA_TEST
+  javac_result=$?
+  if test "x$javac_result" = "x0"; then
+    AC_MSG_RESULT([yes])
+    JAVAC_MEM_OPT="-J-Xmx768M"
+  else
+    AC_MSG_RESULT([no])
   fi
   rm -f $JAVA_TEST $CLASS_TEST
   AC_SUBST(JAVAC_MEM_OPT)

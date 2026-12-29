@@ -1,9 +1,9 @@
 #! @SHELL@
 # @configure_input@
 
-# Make sure sorting is done the same on all configurations
-# Note the use of sort -r below. This is done explicitly to work around
-# a gcj bug (http://gcc.gnu.org/bugzilla/show_bug.cgi?id=21418)
+# Make sure sorting is done the same on all configurations.
+# Note the use of sort -r below.  This is historical (it worked
+# around a gcj bug).
 LC_ALL=C; export LC_ALL
 LANG=C; export LANG
 
@@ -19,8 +19,6 @@ echo "Adding java source files from srcdir '${abs_top_srcdir}'."
 # for this file.  E.g., it might look like
 # "/home/jezebel/classpath/vm/reference".
 # The third field is the file name, like "java/lang/Object.java".
-# We do this because it makes splitting for the gcj build much
-# cheaper.
 (cd @top_srcdir@
  @FIND@ java javax gnu org sun -follow -name '*.java' -print |
  sort -r | sed -e 's,/\([^/]*\)$, \1,' |
