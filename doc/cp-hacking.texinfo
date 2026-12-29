@@ -702,10 +702,6 @@ whether to compile C code with @option{-Werror} which turns
 any compiler warning into a compilation failure
 (default=@option{no}).
 
-@item --with-gjdoc
-
-generate documentation using @command{gjdoc} (default=@option{no}).
-
 @item --with-jay
 
 Regenerate the parsers with @command{jay}, must be given the

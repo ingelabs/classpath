@@ -1,4 +1,3 @@
-SUBDIRS = api
 
 EXTRA_DIST = README.jaxp texi2pod.pl
 

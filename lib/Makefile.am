@@ -39,7 +39,6 @@ install-data-local: genclasses compile-classes
 	cp -R sun $(DESTDIR)$(pkgdatadir)
 	cp -R META-INF $(DESTDIR)$(pkgdatadir)
 
-# FIXME - should mimic doc/api/Makefile.am instead...
 uninstall-local:
 	rm -rf $(DESTDIR)$(pkgdatadir)/gnu
 	rm -rf $(DESTDIR)$(pkgdatadir)/java

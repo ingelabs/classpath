@@ -50,11 +50,17 @@ AC_DEFUN([CP_REMOVED_OPTION], [
     [AS_IF([test "x$enableval" != xno],
       [AC_MSG_ERROR([Support for $2 has been removed])])])
 ])
+AC_DEFUN([CP_REMOVED_WITH_OPTION], [
+  AC_ARG_WITH([$1], [],
+    [AS_IF([test "x$withval" != xno],
+      [AC_MSG_ERROR([Support for $2 has been removed])])])
+])
 
 CP_REMOVED_OPTION([collections], [the standalone collections.jar])
 CP_REMOVED_OPTION([plugin], [the gcjwebplugin])
 CP_REMOVED_OPTION([examples], [the example programs])
 CP_REMOVED_OPTION([gjdoc], [GJDoc])
+CP_REMOVED_WITH_OPTION([gjdoc], [API documentation generation])
 
 dnl -----------------------------------------------------------
 dnl Enable JNI libraries (enabled by default)
@@ -859,11 +865,6 @@ dnl -----------------------------------------------------------
 CLASSPATH_WITH_GLIBJ
 
 dnl -----------------------------------------------------------
-dnl Enable API documentation generation (disabled by default)
-dnl -----------------------------------------------------------
-CLASSPATH_WITH_GJDOC
-
-dnl -----------------------------------------------------------
 dnl Whether to use jay to regenerate parsers.
 dnl -----------------------------------------------------------
 REGEN_WITH_JAY
@@ -1015,7 +1016,6 @@ dnl output files
 dnl -----------------------------------------------------------
 AC_CONFIG_FILES([Makefile
 doc/Makefile
-doc/api/Makefile
 external/Makefile
 external/sax/Makefile
 external/w3c_dom/Makefile
