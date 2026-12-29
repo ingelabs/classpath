@@ -53,6 +53,7 @@ AC_DEFUN([CP_REMOVED_OPTION], [
 
 CP_REMOVED_OPTION([collections], [the standalone collections.jar])
 CP_REMOVED_OPTION([plugin], [the gcjwebplugin])
+CP_REMOVED_OPTION([examples], [the example programs])
 
 dnl -----------------------------------------------------------
 dnl Enable JNI libraries (enabled by default)
@@ -966,7 +967,6 @@ dnl   are always invoked, even if AC_PROG_JAVAC / IT_USING_ECJ
 dnl   didn't run
 
 if test "x${use_glibj_zip}" = xfalse || \
-   test "x${EXAMPLESDIR}" != x || \
    test "x${TOOLSDIR}" != x && \
    test "x${build_class_files}" != xno; then 	
     AC_PROG_JAVAC
@@ -1104,10 +1104,7 @@ lib/Makefile
 lib/gen-classlist.sh
 lib/copy-vmresources.sh
 scripts/check_jni_methods.sh
-tools/Makefile
-examples/Makefile
-examples/Makefile.jawt
-examples/Makefile.java2d])
+tools/Makefile])
 
 CLASSPATH_COND_IF([CREATE_WRAPPERS], [test "x${COMPILE_WRAPPERS}" = xyes], [],
 [AC_CONFIG_FILES([tools/gappletviewer

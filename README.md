@@ -60,7 +60,6 @@ autoreconf -iv
   --disable-gtk-peer \
   --disable-gconf-peer \
   --enable-default-preferences-peer=file \
-  --disable-examples \
   --disable-tools \
   --disable-gjdoc
 make
