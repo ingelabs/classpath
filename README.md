@@ -60,8 +60,7 @@ autoreconf -iv
   --disable-gtk-peer \
   --disable-gconf-peer \
   --enable-default-preferences-peer=file \
-  --disable-tools \
-  --disable-gjdoc
+  --disable-tools
 make
 sudo make install
 ```
