@@ -53,8 +53,8 @@ import java.util.List;
 
 
 /*
- * CommonAppletContext represents the common context stuff for both
- * types, plugins and standalone.
+ * CommonAppletContext represents the common context stuff for applet
+ * contexts.
  */
 abstract class CommonAppletContext
   implements AppletContext

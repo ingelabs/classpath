@@ -45,12 +45,8 @@ import gnu.classpath.tools.getopt.Parser;
 import java.applet.Applet;
 import java.awt.Dimension;
 import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -76,9 +72,6 @@ class Main
   private static String archive = null;
   private static List parameters = new ArrayList();
   private static Dimension dimensions = new Dimension(-1, -1);
-  private static String pipeInName = null;
-  private static String pipeOutName = null;
-  private static boolean pluginMode = false;
   private static Parser parser = null;
 
   static Applet createApplet(AppletTag tag)
@@ -181,20 +174,6 @@ class Main
           parameters.add(argument);
         }
       });
-    OptionGroup pluginGroup
-      = new OptionGroup(Messages.getString("Main.PluginOption"));
-    pluginGroup.add(new Option("plugin",
-                               Messages.getString("Main.PluginDescription"),
-                               Messages.getString("Main.PluginArgument"))
-      {
-        public void parsed(String argument) throws OptionException
-        {
-          pluginMode = true;
-          int comma = argument.indexOf(',');
-          pipeInName = argument.substring(0, comma);
-          pipeOutName = argument.substring(comma + 1);
-        }
-      });
     OptionGroup debuggingGroup
       = new OptionGroup(Messages.getString("Main.DebuggingOption"));
     debuggingGroup.add
@@ -232,7 +211,6 @@ class Main
         }
       });
     parser.add(attributeGroup);
-    parser.add(pluginGroup);
     parser.add(debuggingGroup);
     parser.add(compatibilityGroup);
 
@@ -249,64 +227,50 @@ class Main
     if (dimensions.width < 0)
       dimensions.width = (int) (1.6 * dimensions.height);
 
-    //System.setSecurityManager(new AppletSecurityManager(pluginMode));
+    //System.setSecurityManager(new AppletSecurityManager(false));
 
-    if (pluginMode)
+    // Warn user about missing security manager.
+    System.err.println(Messages.getString("Main.SecurityWarning") + "\n");
+
+    System.err.println(Messages.getString("Main.ContinuationPrompt"));
+
+    BufferedReader stdin
+      = new BufferedReader(new InputStreamReader(System.in));
+    String response = null;
+
+    try
       {
-        // Plugin will warn user about missing security manager.
-        InputStream in;
-        OutputStream out;
+        response = stdin.readLine();
+      }
+    catch (IOException e)
+      {
+        throw new RuntimeException("Failed to read response"
+                                   + " to continuation prompt.", e);
+      }
 
-        in = new FileInputStream(pipeInName);
-        out = new FileOutputStream(pipeOutName);
+    if (!(response.equals("c") || response.equals("C")))
+      {
+        System.exit(0);
+      }
 
-        PluginAppletViewer.start(in, out);
+    if (code == null)
+      {
+        // The --code option wasn't given and there are no URL
+        // arguments so we have nothing to work with.
+        if (args.length == 0)
+          {
+            System.err.println(Messages.getString("Main.NoInputFiles"));
+            System.exit(1);
+          }
+        // Create a standalone appletviewer from a list of URLs.
+        new StandaloneAppletViewer(args);
       }
     else
       {
-        // Warn user about missing security manager.
-        System.err.println(Messages.getString("Main.SecurityWarning") + "\n");
-
-        System.err.println(Messages.getString("Main.ContinuationPrompt"));
-
-        BufferedReader stdin
-          = new BufferedReader(new InputStreamReader(System.in));
-        String response = null;
-
-        try
-          {
-            response = stdin.readLine();
-          }
-        catch (IOException e)
-          {
-            throw new RuntimeException("Failed to read response"
-                                       + " to continuation prompt.", e);
-          }
-
-        if (!(response.equals("c") || response.equals("C")))
-          {
-            System.exit(0);
-          }
-
-        if (code == null)
-          {
-            // The --code option wasn't given and there are no URL
-            // arguments so we have nothing to work with.
-            if (args.length == 0)
-              {
-                System.err.println(Messages.getString("Main.NoInputFiles"));
-                System.exit(1);
-              }
-            // Create a standalone appletviewer from a list of URLs.
-            new StandaloneAppletViewer(args);
-          }
-        else
-          {
-            // Create a standalone appletviewer from the --code
-            // option.
-            new StandaloneAppletViewer(code, codebase, archive,
-                                       parameters, dimensions);
-          }
+        // Create a standalone appletviewer from the --code
+        // option.
+        new StandaloneAppletViewer(code, codebase, archive,
+                                   parameters, dimensions);
       }
   }
 

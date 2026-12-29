@@ -578,10 +578,6 @@ README.gstreamer in the source distribution for more informations.
 
 @end table
 
-For building @command{gcjwebplugin} you'll need the Mozilla plugin
-support headers and libraries, which are available at 
-@uref{http://www.mozilla.org,www.mozilla.org}.
-
 For enabling the com.sun.tools.javac support in tools.zip you
 will need a jar file containing the Eclipse Java Compiler.
 Otherwise com.sun.tools.javac will not be included in @file{tools.zip}.

@@ -78,7 +78,6 @@ Software Development Kit (SDK).
 Applet Tools
 
 * appletviewer Tool::          Load applets
-* gcjwebplugin::               Load applets in a web browser
 
 Security Tools
 
@@ -205,22 +204,20 @@ I18N Issues
 @comment node-name, next, previous, up
 @chapter Applet Tools
 
-Two Applet Tools are available with GNU Classpath: @b{appletviewer}
-and @b{gcjwebplugin}.
+GNU Classpath provides one applet tool: @b{appletviewer}.
 
 To avoid conflicts with other implementations, the appletviewer
 executable is called ``gappletviewer''.
 
 @menu
 * appletviewer Tool::          Load applets
-* gcjwebplugin::               Load applets in a web browser
 @end menu
 
-If while using these tools you think you found a bug, then please report it at @uref{http://www.gnu.org/software/classpath/bugs.html,classpath-bugs}.
+If while using this tool you think you found a bug, then please report it at @uref{http://www.gnu.org/software/classpath/bugs.html,classpath-bugs}.
 
 @comment ----------------------------------------------------------------------
 
-@node appletviewer Tool, gcjwebplugin, Applet Tools, Applet Tools
+@node appletviewer Tool, , Applet Tools, Applet Tools
 @comment node-name, next, previous, up
 @section The @code{appletviewer} Tool
 @c man title gappletviewer Load and runs an applet
@@ -231,8 +228,6 @@ SYNOPSIS
 appletviewer [@var{OPTION}]@dots{} @var{URL}@dots{} @var{@*}
 
 appletviewer [@var{OPTION}]@dots{} @option{-code} @var{CODE} @var{@*}
-
-appletviewer [@var{OPTION}]@dots{} @option{-plugin} @var{INPUT},@var{OUTPUT}
 @c man end
 
 DESCRIPTION
@@ -261,9 +256,6 @@ be ignored.
 @smallexample
 appletviewer -code Test.class -param datafile,data.txt
 @end smallexample
-
-@command{gcjwebplugin} uses the third form to communicate with the
-@command{appletviewer} through named pipes.
 @c man end
 
 @c man begin OPTIONS gappletviewer
@@ -306,16 +298,6 @@ and @var{VALUE} attributes of an applet PARAM tag.
 
 @end table
 
-PLUGIN OPTION
-@table @gcctabopt
-@item -plugin @var{INPUT},@var{OUTPUT}
-@command{gcjwebplugin} uses the @option{-plugin} option to specify the
-named pipe the @command{appletviewer} should use for receiving commands
-(@var{INPUT}) and the one it should use for sending commands to
-@command{gcjwebplugin} (@var{OUTPUT}).
-
-@end table
-
 DEBUGGING OPTION
 @table @gcctabopt
 @item -verbose
@@ -342,16 +324,6 @@ not be a space between the @option{-J} and @var{OPTION}.
 
 @end table
 @c man end
-
-@comment ----------------------------------------------------------------------
-
-@node gcjwebplugin, , appletviewer Tool, Applet Tools
-@comment node-name, next, previous, up
-@section The @code{gcjwebplugin} Tool
-
-@code{gcjwebplugin} is a plugin that adds applet support to web
-browsers.  Currently @code{gcjwebplugin} only supports Mozilla-based
-browsers (e.g., Firefox, Galeon, Mozilla).
 
 @comment ----------------------------------------------------------------------
 

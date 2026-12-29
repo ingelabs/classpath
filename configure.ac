@@ -52,6 +52,7 @@ AC_DEFUN([CP_REMOVED_OPTION], [
 ])
 
 CP_REMOVED_OPTION([collections], [the standalone collections.jar])
+CP_REMOVED_OPTION([plugin], [the gcjwebplugin])
 
 dnl -----------------------------------------------------------
 dnl Enable JNI libraries (enabled by default)
@@ -229,19 +230,6 @@ AC_ARG_ENABLE([qt-peer],
               esac],
               [COMPILE_QT_PEER=no])
 AM_CONDITIONAL(CREATE_QT_PEER_LIBRARIES, test "x${COMPILE_QT_PEER}" = xyes)
-
-dnl -----------------------------------------------------------
-dnl Plugin (disabled by default)
-dnl -----------------------------------------------------------
-AC_ARG_ENABLE([plugin],
-              [AS_HELP_STRING(--disable-plugin,compile gcjwebplugin (disabled by --disable-plugin) [default=yes])],
-              [case "${enableval}" in
-                yes) COMPILE_PLUGIN=yes ;;
-                no) COMPILE_PLUGIN=no ;;
-                *) COMPILE_PLUGIN=yes ;;
-              esac],
-              [COMPILE_PLUGIN=no])
-AM_CONDITIONAL(CREATE_PLUGIN, test "x${COMPILE_PLUGIN}" = xyes)
 
 dnl -----------------------------------------------------------
 dnl Native java.math.BigInteger (enabled by default)
@@ -714,41 +702,6 @@ if test "x${COMPILE_JNI}" = xyes; then
      	       [Define this symbol if you have MSG_WAITALL]) ],[ AC_MSG_RESULT(no)
   ])
 
-  dnl Check for plugin support headers and libraries.
-  if test "x${COMPILE_PLUGIN}" = xyes; then
-    PKG_CHECK_MODULES(MOZILLA, mozilla-plugin, [MOZILLA_FOUND=yes], [MOZILLA_FOUND=no])
-    if test "x${MOZILLA_FOUND}" = xno; then
-      PKG_CHECK_MODULES(MOZILLA, firefox-plugin firefox-xpcom, [MOZILLA_FOUND=yes], [MOZILLA_FOUND=no])
-    fi
-    if test "x${MOZILLA_FOUND}" = xno; then
-      PKG_CHECK_MODULES(MOZILLA, xulrunner-plugin xulrunner-xpcom, [MOZILLA_FOUND=yes], [MOZILLA_FOUND=no])
-    fi
-    if test "x${MOZILLA_FOUND}" = xno; then
-      PKG_CHECK_MODULES(MOZILLA, mozilla-firefox-plugin mozilla-firefox-xpcom, [MOZILLA_FOUND=yes], [MOZILLA_FOUND=no])
-    fi
-    if test "x${MOZILLA_FOUND}" = xno; then
-      PKG_CHECK_MODULES(MOZILLA, seamonkey-plugin seamonkey-xpcom, [MOZILLA_FOUND=yes], [MOZILLA_FOUND=no])
-    fi
-    if test "x${MOZILLA_FOUND}" = xno; then
-      PKG_CHECK_MODULES(MOZILLA, iceape-plugin iceape-xpcom, [MOZILLA_FOUND=yes], [MOZILLA_FOUND=no])
-    fi
-    if test "x${MOZILLA_FOUND}" = xno; then
-      AC_MSG_ERROR([Couldn't find plugin support headers and libraries, try --disable-plugin])
-    fi
-
-    PKG_CHECK_MODULES(GLIB, glib-2.0)
-    PKG_CHECK_MODULES(GTK, gtk+-2.0 >= 2.8 gthread-2.0 >= 2.2 gdk-pixbuf-2.0)
-
-    AC_SUBST(MOZILLA_CFLAGS)
-    AC_SUBST(MOZILLA_LIBS)
-    AC_SUBST(GLIB_CFLAGS)
-    AC_SUBST(GLIB_LIBS)
-    AC_SUBST(GTK_CFLAGS)
-    AC_SUBST(GTK_LIBS)
-
-    AC_SUBST(PLUGIN_DIR, $HOME/.mozilla/plugins/)
-  fi
-
   dnl Check for GNU MP library and header file
   dnl for GNU MP versions >= 4.2 use __gmpz_combit; otherwise look for
   dnl __gmpz_mul_si for earlier versions (>= 3.1).
@@ -1141,7 +1094,6 @@ native/jni/xmlj/Makefile
 native/jni/midi-alsa/Makefile
 native/jni/midi-dssi/Makefile
 native/jni/native-lib/Makefile
-native/plugin/Makefile
 resource/Makefile
 resource/META-INF/services/java.util.prefs.PreferencesFactory
 resource/META-INF/services/javax.sound.sampled.spi.AudioFileReader
@@ -1201,8 +1153,4 @@ AC_OUTPUT
 cat ${srcdir}/lib/standard.omit.in > lib/standard.omit
 if test x$use_escher != xtrue; then
    echo gnu/java/awt/peer/x/.*java$ >> lib/standard.omit
-fi
-
-if test "x${COMPILE_PLUGIN}" = "xyes" ; then
-  AC_MSG_WARN([You have enabled the browser plugin.  Please note that this is no longer maintained as part of GNU Classpath; development has moved to the IcedTea project.])
 fi
