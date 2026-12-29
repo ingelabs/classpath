@@ -54,6 +54,7 @@ AC_DEFUN([CP_REMOVED_OPTION], [
 CP_REMOVED_OPTION([collections], [the standalone collections.jar])
 CP_REMOVED_OPTION([plugin], [the gcjwebplugin])
 CP_REMOVED_OPTION([examples], [the example programs])
+CP_REMOVED_OPTION([gjdoc], [GJDoc])
 
 dnl -----------------------------------------------------------
 dnl Enable JNI libraries (enabled by default)
@@ -246,19 +247,6 @@ AC_ARG_ENABLE([gmp],
               [COMPILE_GMP=yes])
 
 dnl -----------------------------------------------------------
-dnl GJDoc (enabled by default)
-dnl -----------------------------------------------------------
-AC_ARG_ENABLE([gjdoc],
-              [AS_HELP_STRING(--disable-gjdoc,compile GJDoc (disabled by --disable-gjdoc) [default=yes])],
-              [case "${enableval}" in
-                yes) COMPILE_GJDOC=yes ;;
-                no) COMPILE_GJDOC=no ;;
-                *) COMPILE_GJDOC=yes ;;
-              esac],
-              [COMPILE_GJDOC=yes])
-AM_CONDITIONAL(CREATE_GJDOC, test "x${COMPILE_GJDOC}" = xyes)
-
-dnl -----------------------------------------------------------
 dnl Sets the native libraries installation dir
 dnl -----------------------------------------------------------
 AC_ARG_WITH([native-libdir],
@@ -287,18 +275,6 @@ AC_ARG_WITH([glibj-dir],
 AC_SUBST(glibjdir)
 
 dnl -----------------------------------------------------------
-dnl Sets the Antlr jar to use for compiling gjdoc
-dnl -----------------------------------------------------------
-AC_ARG_WITH([antlr-jar],
-            [AS_HELP_STRING([--with-antlr-jar=file],[Use ANTLR from the specified jar file])],
-            [
-             ANTLR_JAR=$withval
-            ],
-            [
-             ANTLR_JAR="$ANTLR_JAR"
-            ])
-
-dnl -----------------------------------------------------------
 dnl Regenerate headers at build time (enabled if not found)
 dnl -----------------------------------------------------------
 AC_MSG_CHECKING([whether to regenerate the headers])
@@ -316,25 +292,6 @@ AC_ARG_ENABLE([regen-headers],
 	       fi])
 AC_MSG_RESULT(${REGENERATE_JNI_HEADERS})
 AM_CONDITIONAL(CREATE_JNI_HEADERS, test "x${REGENERATE_JNI_HEADERS}" = xyes)
-
-dnl ------------------------------------------------------------------------
-dnl Regenerate GJDoc parser at build time (enabled if not found)
-dnl ------------------------------------------------------------------------
-AC_MSG_CHECKING([whether to regenerate the GJDoc parser])
-AC_ARG_ENABLE([regen-gjdoc-parser],
-              [AS_HELP_STRING(--enable-regen-gjdoc-parser,automatically regenerate the GJDoc parser [default=yes if generated source doesn't exist])],
-              [case "${enableval}" in
-                yes) REGENERATE_GJDOC_PARSER=yes ;;
-                no) REGENERATE_GJDOC_PARSER=no ;;
-                *) REGENERATE_GJDOC_PARSER=yes ;;
-              esac],
-              [if test -e ${srcdir}/tools/generated/gnu/classpath/tools/gjdoc/expr/JavaLexer.java; then
-			REGENERATE_GJDOC_PARSER=no ;
-		   else
-			REGENERATE_GJDOC_PARSER=yes ;
-	       fi])
-AC_MSG_RESULT(${REGENERATE_GJDOC_PARSER})
-AM_CONDITIONAL(CREATE_GJDOC_PARSER, test "x${REGENERATE_GJDOC_PARSER}" = xyes)
 
 dnl -----------------------------------------------------------
 dnl Enable tool wrapper binaries (disabled by default)
@@ -976,12 +933,6 @@ if test "x${use_glibj_zip}" = xfalse || \
     if test "x${COMPILE_WRAPPERS}" = xno; then
       AC_PROG_JAVA
     fi
-    if test "x${COMPILE_GJDOC}" = xyes; then
-      AC_LIB_ANTLR
-      if test "x${REGENERATE_GJDOC_PARSER}" = xyes; then
-        AC_PROG_ANTLR(2,7,1)
-      fi
-    fi
   fi    
 else
   AM_CONDITIONAL(ECJ_JAVAC, false)
@@ -1131,14 +1082,6 @@ AC_CONFIG_COMMANDS([grmid],[chmod 755 tools/grmid])
 AC_CONFIG_COMMANDS([grmic],[chmod 755 tools/grmic])
 AC_CONFIG_COMMANDS([gjavah], [chmod 755 tools/gjavah])
 ])
-
-if test "x${COMPILE_GJDOC}" = xyes
-then
-CLASSPATH_COND_IF([CREATE_WRAPPERS], [test "x${COMPILE_WRAPPERS}" = xyes], [],
-[AC_CONFIG_FILES([tools/gjdoc])
-AC_CONFIG_COMMANDS([gjdoc], [chmod 755 tools/gjdoc])
-])
-fi
 
 AC_CONFIG_COMMANDS([gen-classlist],[chmod 755 lib/gen-classlist.sh])
 AC_CONFIG_COMMANDS([copy-vmresources],[chmod 755 lib/copy-vmresources.sh])
