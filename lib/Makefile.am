@@ -23,24 +23,9 @@ JCOMPILER = $(JAVAC) $(JAVACFLAGS) $(JAVAC_WARNINGS) $(JAVAC_OPTS) $(JAVAC_MEM_O
 endif
 endif
 
-if CREATE_COLLECTIONS
-COLLECTIONS = collections.jar
-
-if WITH_JAR
-CREATE_COLLECTIONS_JAR=$(JAR) cf $@ $(COLLECTIONS_PREFIX)
-else
-CREATE_COLLECTIONS_JAR=$(ZIP) -r -D $@ $(COLLECTIONS_PREFIX) > /dev/null
-endif
-
-collections.jar: mkcollections.pl
-	./mkcollections.pl $(top_srcdir)
-	$(JCOMPILER) `$(FIND) $(COLLECTIONS_PREFIX) -name '*.java' -type f -print`
-	$(CREATE_COLLECTIONS_JAR)
-endif # CREATE_COLLECTIONS
-
 if INSTALL_GLIBJ_ZIP
 
-glibj_DATA = glibj.zip $(COLLECTIONS)
+glibj_DATA = glibj.zip
 
 endif # INSTALL_GLIBJ_ZIP
 
@@ -155,7 +140,7 @@ compile-classes: genclasses $(JAVA_SRCS) Makefile
 	touch compile-classes
 #endif
 
-EXTRA_DIST = standard.omit.in mkcollections.pl.in Makefile.gcj split-for-gcj.sh glibj.zip
+EXTRA_DIST = standard.omit.in Makefile.gcj split-for-gcj.sh glibj.zip
 CLEANFILES = compile-classes resources classes genclasses gen-xpath-parser \
 	glibj.zip classes.1 classes.2 Makefile.deps \
 	$(top_builddir)/gnu/java/locale/LocaleData.java \
